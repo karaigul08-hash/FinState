@@ -47,6 +47,25 @@ export function purchase(state,item,period){
 export function matchScore(profile,project){
  if(profile.hours<3||profile.hours<project.hours||project.joined>=project.capacity)return null;
  const overlap=project.tags.filter(x=>profile.interests.includes(x)).length/Math.max(1,project.tags.length);
- return Math.round(overlap*50+(project.difficulty==='Базовый'?30:15)+(1-project.joined/project.capacity)*20);
+ const axes=project.competencies||[0,1],skills=axes.reduce((sum,k)=>sum+(profile.skills?.[k]||0),0)/Math.max(1,axes.length);const readiness=Math.min(1,skills/(project.difficulty==='Базовый'?60:85))*30;return Math.round(overlap*50+readiness+(1-project.joined/project.capacity)*20);
 }
 export const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export const SKILLS=['Python','SQL','Математика','Machine Learning','Визуализация','Финансы'];
+export const STRATEGIES=[
+ {id:'analyst',name:'Аналитик данных в финтехе',target:[85,90,75,55,90,85],interests:['Анализ данных','Финтех'],priority:['SQL','Финансы','Математика']},
+ {id:'ml',name:'Исследователь машинного обучения',target:[90,75,90,90,75,70],interests:['Машинное обучение','Анализ данных'],priority:['Математика','SQL','Финансы']},
+ {id:'engineer',name:'Инженер данных',target:[90,95,65,55,75,60],interests:['Продуктовая разработка','Анализ данных'],priority:['SQL','Математика','Финансы']}
+];
+export function applyStrategy(profile,id){const strategy=STRATEGIES.find(s=>s.id===id);if(!strategy)throw Error('Выберите направление развития');profile.strategy=id;profile.target=[...strategy.target];profile.interests=[...new Set([...strategy.interests,...profile.interests])].slice(0,8);return profile;}
+export function recommendedCourses(profile,courses){const st=STRATEGIES.find(s=>s.id===profile.strategy)||STRATEGIES[0];return [...courses].sort((a,b)=>{const score=c=>Math.max(0,profile.target[SKILLS.indexOf(c.skill)]-profile.skills[SKILLS.indexOf(c.skill)])+(3-st.priority.indexOf(c.skill))*15;return score(b)-score(a);});}
+export function confirmSkill(state,index,amount,source,ref,type='submission'){if(!Number.isInteger(index)||index<0||index>=SKILLS.length||!Number.isFinite(amount))return;state.profile.skillHistory??=[];if(state.profile.skillHistory.some(x=>x.ref===ref&&x.type===type))return;const before=state.profile.skills[index];state.profile.skills[index]=Math.min(100,before+amount);state.profile.skillHistory.push({index,amount:state.profile.skills[index]-before,source,ref,type,date:dateKey(new Date())});}
+export function demoLessons(today){const out=[],subjects=['python','math','finance','sql'],patterns={0:[],1:[0],2:[0,3],3:[1,0,3,2],4:[3,0,1],5:[1,0,2],6:[2,3]};for(let d=-14;d<45;d++){const x=new Date(today+'T12:00:00');x.setDate(x.getDate()+d);const date=dateKey(x);patterns[x.getDay()].forEach((s,k)=>out.push({id:`l-${date}-${k}`,date,time:['09:00','10:40','13:00','14:40'][k],end:['10:30','12:10','14:30','16:10'][k],subject:subjects[s],room:['Ауд. 312','Ауд. 405','Ауд. 208','Ауд. 312'][s],type:k===0?'Лекция':'Семинар',group:'ПМ26-4'}));}return out;}
+export function migrateState(s,today=dateKey(new Date())){if(!s?.profile)return s;s.profile.extraSkills??=[];s.profile.skillHistory??=[];if(!s.profile.strategy){s.profile.strategy='analyst';s.profile.target=[...STRATEGIES[0].target];}if(!s.uiRevision){s.lessons=demoLessons(today);s.uiRevision=2;}return s;}
+export function notificationTarget(n,state){
+ if(n.action)return {page:n.page,action:n.action,ref:n.ref,tab:n.tab,date:n.date,role:n.role};
+ const text=n.text||'';let record;
+ if(/Новая работа|Проверена работа/.test(text)){record=state.submissions.find(x=>text.endsWith(x.title));return {page:/Новая/.test(text)?'reviews':'learning',action:record?(/Новая/.test(text)?'review-submission':'submission-result'):null,ref:record?.id,role:/Новая/.test(text)?'teacher':'student'};}
+ if(/материал|pandas|лекци/i.test(text)){record=state.materials.find(x=>text.endsWith(x.title))||state.materials.find(x=>x.id==='mat1');return {page:'learning',tab:'Библиотека',action:record?'read-material':null,ref:record?.id,role:'student'};}
+ return {page:n.page,role:n.role||(n.page==='reviews'?'teacher':'student'),tab:n.page==='career'?'Проекты':n.page==='profile'?'Достижения':null};
+}

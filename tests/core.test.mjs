@@ -57,3 +57,22 @@ test('рейтинг исключает прошлые семестры; янв�
  assert.equal(semesterOf('2027-01-20T12:00:00'),'2026-fall');
  assert.equal(semesterOf('2027-02-20T12:00:00'),'2027-spring');
 });
+
+test('расписание содержит дни с 0, 1, 2, 3 и 4 парами без пересечения времени',async()=>{
+ const {demoLessons}=await import('../dist/core.js');const ls=demoLessons('2026-12-07'),counts=[];
+ for(let k=7;k<=13;k++){const day=`2026-12-${String(k).padStart(2,'0')}`,items=ls.filter(l=>l.date===day);counts.push(items.length);for(let n=1;n<items.length;n++)assert.ok(items[n].time>items[n-1].end);}
+ assert.deepEqual([...new Set(counts)].sort(),[0,1,2,3,4]);
+});
+test('смена направления обновляет цели и меняет рекомендации, не подтверждённые баллы',async()=>{
+ const {applyStrategy,recommendedCourses}=await import('../dist/core.js');const s=seed(),initial=[...s.profile.skills];applyStrategy(s.profile,'analyst');const a=recommendedCourses(s.profile,s.courses)[0].id;applyStrategy(s.profile,'ml');const b=recommendedCourses(s.profile,s.courses)[0].id;assert.notEqual(a,b);assert.deepEqual(s.profile.skills,initial);assert.equal(s.profile.target[3],90);
+});
+test('подтверждение навыка один раз на результат, с источником и ограничением 100',async()=>{
+ const {confirmSkill}=await import('../dist/core.js');const s=seed();s.profile.skills[0]=99;confirmSkill(s,0,8,'Итог курса','work1');confirmSkill(s,0,8,'Итог курса','work1');assert.equal(s.profile.skills[0],100);assert.equal(s.profile.skillHistory.length,1);assert.equal(s.profile.skillHistory[0].amount,1);confirmSkill(s,NaN,2,'Нет навыка','work2');assert.equal(s.profile.skillHistory.length,1);
+});
+test('обновление демоданных сохраняет кошелёк, переписки, достижения и баллы',async()=>{
+ const {migrateState}=await import('../dist/core.js');const s=seed();delete s.uiRevision;delete s.profile.extraSkills;s.balance=777;s.messages.push({id:'mine',text:'Важно'});const old=JSON.stringify([s.balance,s.messages,s.achievements,s.profile.skills]);migrateState(s,'2026-12-07');assert.equal(JSON.stringify([s.balance,s.messages,s.achievements,s.profile.skills]),old);assert.deepEqual(s.profile.extraSkills,[]);const refs=s.lessons;migrateState(s);assert.equal(s.lessons,refs);
+});
+test('уведомления открывают связанную работу и учитывают кабинет',async()=>{
+ const {notificationTarget}=await import('../dist/core.js');const s=seed();s.submissions.push({id:'s-test',title:'Проект SQL'});assert.deepEqual(notificationTarget({page:'reviews',text:'Новая работа: Проект SQL'},s),{page:'reviews',action:'review-submission',ref:'s-test',role:'teacher'});const n=notificationTarget(s.notifications[1],s);assert.equal(n.action,'read-material');assert.equal(n.ref,'mat1');assert.equal(n.role,'student');
+});
+test('готовность к проекту зависит от подтверждённых навыков, а не самооценки',()=>{const s=seed(),p=s.projects[1],low=matchScore({...s.profile,skills:[10,10,10,10,10,10]},p),high=matchScore({...s.profile,skills:[90,90,90,90,90,90]},p);assert.ok(high>low);assert.equal(matchScore({...s.profile,extraSkills:[{name:'ML',level:'Продвинутый'}]},p),matchScore(s.profile,p));});
