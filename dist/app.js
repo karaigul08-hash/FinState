@@ -1,9 +1,9 @@
 import {seed,PEOPLE,VALUES} from './data.js';
 import {LEVELS,ACTIVITIES,level,award,rating,dateKey,nextLesson,approveAchievement,purchase,matchScore,semesterOf,semesterAchievements,escapeHTML as e} from './core.js';
 import {icon as i} from './icons.js';
-import {loadState,saveState,resetState,storeFile,getFile} from './storage.js';
+import {loadState,saveState,resetState,storeFile,getFile,getSessionRole,setSessionRole} from './storage.js';
 let S=loadState();
-const U={role:sessionStorage.getItem('finstate-role')||'student',page:location.hash.slice(1)||'home',tabs:{},date:dateKey(new Date()),calendar:'day',subject:'python',contact:'teacher',menu:false,libraryFilter:'',careerFilter:'',groupsSubject:'python',notificationRead:false};
+const U={role:getSessionRole(),page:location.hash.slice(1)||'home',tabs:{},date:dateKey(new Date()),calendar:'day',subject:'python',contact:'teacher',menu:false,libraryFilter:'',careerFilter:'',groupsSubject:'python',notificationRead:false};
 const today=()=>dateKey(new Date());
 const fmt=(n)=>new Intl.NumberFormat('ru-RU').format(n);
 const date=(d,options={day:'numeric',month:'short'})=>new Date(d+'T12:00:00').toLocaleDateString('ru-RU',options);
@@ -132,7 +132,7 @@ async function handleAction(action,id,el){
  switch(action){
  case 'close':close();break;
  case 'menu':U.menu=!U.menu;render();break;
- case 'role':if(!['student','teacher'].includes(id))return;U.role=id;sessionStorage.setItem('finstate-role',id);U.contact=id==='teacher'?'student':'teacher';close();navigate('home');toast(id==='teacher'?'Открыт кабинет преподавателя':'Открыт кабинет студента');break;
+ case 'role':if(!['student','teacher'].includes(id))return;U.role=id;setSessionRole(id);U.contact=id==='teacher'?'student':'teacher';close();navigate('home');toast(id==='teacher'?'Открыт кабинет преподавателя':'Открыт кабинет студента');break;
  case 'account':modal('Ваш кабинет',`<div class="row mb16"><span class="avatar">${U.role==='student'?'АК':'АВ'}</span><div><h3>${e(person().name)}</h3><span class="small muted">${U.role==='student'?'Студент':'Преподаватель'}</span></div></div>${go('Открыть профиль','profile','soft wfull')}<h3 class="mt24 mb16">Роль в учебном прототипе</h3><div class="grid2">${btn(i('graduation')+' Студент','role','student',U.role==='student'?'primary':'')}${btn(i('users')+' Преподаватель','role','teacher',U.role==='teacher'?'primary':'')}</div><p class="tiny mt24">Переключение ролей демонстрирует совместную работу на одном устройстве. Это не система авторизации.</p>`);break;
  case 'search':searchModal();break;
  case 'person':{let p=PEOPLE.find(p=>p.id===id);modal(p.name,`<div class="stack"><p>${p.subtitle}</p><p>${p.email}</p>${btn('Написать','write-person',id,'primary')}<p class="tiny">Учебные контактные данные.</p></div>`);break;}
