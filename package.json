@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "description": "Учебный прототип цифрового кампуса Финуниверситета 4.0",
-  "scripts": {"build": "node build.mjs", "start": "node server.mjs", "test": "node --test", "check": "node --check dist/app.js && node --check dist/core.js && node --check dist/services.js && node --check dist/data.js && node --check dist/finstate.js"}
+  "scripts": {"build": "node build.mjs", "start": "node server.mjs", "test": "node --test", "check": "node --check dist/app.js && node --check dist/core.js && node --check dist/services.js && node --check dist/academics.js && node --check dist/data.js && node --check dist/finstate.js"}
 }

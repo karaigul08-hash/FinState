@@ -9,7 +9,7 @@ export const DORMS=[
  {id:'len55',name:'На Ленинградском проспекте, 55',address:'Ленинградский проспект, 55',photo:'assets/dorm-len55.jpg',photoSource:"https://msk1.ru/text/education/2025/11/16/76104238/",photoCredit:"Яндекс Карты / MSK1.RU"},
  {id:'nov',name:'На Новопесчаной',address:'ул. Новопесчаная, 15А',photo:'assets/dorm-nov.jpg',photoSource:"https://msk1.ru/text/education/2025/11/16/76104238/",photoCredit:"Яндекс Карты / MSK1.RU"}
 ];
-export const GROUPS=['ПМ26-4б','ПМ26-5','ПМ26-6'];
+export const GROUPS=['ПМ26-4','ПМ26-5','ПМ26-6'];
 export const FACULTIES=[['it','Информационные технологии и анализ больших данных'],['finance','Финансовый факультет'],['economics','Экономика и бизнес']];
 export const SPACES=[
  {id:'it-data',faculty:'it',name:'Коворкинг «Данные»',capacity:28},
@@ -18,16 +18,11 @@ export const SPACES=[
  {id:'finance-team',faculty:'finance',name:'Коворкинг финансового факультета',capacity:20},
  {id:'economics-team',faculty:'economics',name:'Коворкинг экономики и бизнеса',capacity:18}
 ];
-export const OPEN_COURSES=[
- {name:'Основы работы с базами данных и SQL',provider:'Яндекс Практикум',url:'https://start.practicum.yandex/sql-database-basics/',description:'Первое знакомство с SQL и запросами к базам данных.',price:'Бесплатно'},
- {name:'Основы Python-разработки',provider:'Яндекс Практикум',url:'https://start.practicum.yandex/python-free/',description:'Основы языка и практика в интерактивном тренажёре.',price:'Бесплатно'},
- {name:'SQL для работы с данными и аналитики',provider:'Яндекс Практикум',url:'https://practicum.yandex.ru/sql-data-analyst/',description:'Программа для развития навыков анализа данных. Условия и стоимость — на сайте курса.',price:'Условия провайдера'}
-];
 export function ensureServices(s,now=Date.now()){
- if(s.profile?.group==='ПМ26-4')s.profile.group=GROUPS[0];
+ if(s.profile?.group==='ПМ26-4б')s.profile.group=GROUPS[0];
  s.residence??={stage:'visitor'};
  s.laundry??={machines:Array.from({length:7},(_,k)=>({id:'machine-'+k,kind:k<5?'wash':'dry',number:k<5?k+1:k-4,price:k<5?200:100,owner:k===0||k===5?null:'other',phase:k===0||k===5?'free':'running',until:k===0||k===5?0:now+(k+1)*60000})),queue:[],sequence:0};
- for(const l of s.lessons||[])if(l.group==='ПМ26-4')l.group=GROUPS[0];
+ for(const l of s.lessons||[])if(l.group==='ПМ26-4б')l.group=GROUPS[0];
  s.groupGrades??={};s.groupAttendance??={};s.lessonScores??={};
  return s;
 }

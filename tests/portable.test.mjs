@@ -10,13 +10,13 @@ function offlineBrowser(blockStorage=false){
  const events=new Map(),storage=new Map();
  const app={innerHTML:''};
  const toast={textContent:'',classList:{add(){},remove(){}}};
- const modal={open:false,close(){this.open=false;},addEventListener(){}};
+ const modal={open:false,innerHTML:'',showModal(){this.open=true;},close(){this.open=false;},addEventListener(){}};
  const store={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
  const context={console,Intl,Date,Math,URL,setInterval(){return 0;},setTimeout(){return 0;},clearTimeout(){},location:{hash:''},history:{pushState(){}},crypto:globalThis.crypto,
  document:{title:'',addEventListener(name,fn){events.set(name,fn);},querySelector(selector){return selector==='#app'?app:selector==='#modal'?modal:selector==='#toast'?toast:null;}},
  window:{addEventListener(){},scrollTo(){}}};
  for(const name of ['localStorage','sessionStorage'])Object.defineProperty(context,name,blockStorage?{get(){throw new Error('Storage disabled');}}:{value:store});
- return {context:vm.createContext(context),app,events,toast};
+ return {context:vm.createContext(context),app,events,toast,modal};
 }
 async function click(browser,dataset){const target={dataset,matches(){return false;}};await browser.events.get('click')({target:{closest:()=>target},preventDefault(){}});}
 
@@ -29,7 +29,7 @@ test('готовый классический скрипт запускаетс�
  assert.match(b.app.innerHTML,/Добрый день, Алексей/);
  assert.equal(b.toast.textContent,'Открыт кабинет преподавателя');
  await click(b,{go:'groups'});
- assert.match(b.app.innerHTML,/ПМ26-4б/);
+ assert.match(b.app.innerHTML,/ПМ26-4/);
  await click(b,{action:'choose-group',id:'ПМ26-5'});
  await click(b,{action:'group-view',id:'attendance'});
  assert.match(b.app.innerHTML,/Отсутствует по уважительной причине/);
@@ -73,3 +73,10 @@ test('ведомости и журналы разных групп сохран�
  b.events.get('change')({target:{matches(){return false;},closest(){return null;},dataset:{groupAttendance:'0'},value:'excused'}});
  await click(b,{action:'group-view',id:'attendance'});assert.match(b.app.innerHTML,/value="excused" selected/);
 });
+
+ test('дисциплина открывается страницей курса; неделя и месяц сохраняют свой вид',async()=>{
+ const b=offlineBrowser();vm.runInContext(await readFile(path.join(root,'dist/finstate.js'),'utf8'),b.context);await click(b,{action:'subject',id:'python'});assert.match(b.app.innerHTML,/Содержание курса/);assert.match(b.app.innerHTML,/РПД, регламент/);assert.equal(b.modal.open,false);await click(b,{action:'course-unit',id:'python-topic-3|lecture'});assert.match(b.app.innerHTML,/Pandas/);await click(b,{go:'schedule'});await click(b,{action:'calendar',id:'week'});assert.match(b.app.innerHTML,/week-note/);await click(b,{action:'calendar',id:'month'});await click(b,{action:'day',id:'2026-12-12'});assert.match(b.app.innerHTML,/month-grid/);assert.equal(b.modal.open,true);assert.match(b.modal.innerHTML,/Вернуться к месяцу/);
+ });
+ test('каталог не делит Яндекс на отдельный блок и нет внешних ссылок на вуз',async()=>{
+ const b=offlineBrowser();vm.runInContext(await readFile(path.join(root,'dist/finstate.js'),'utf8'),b.context);await click(b,{go:'shop'});assert.match(b.app.innerHTML,/Яндекс Практикум/);assert.doesNotMatch(b.app.innerHTML,/Внешние программы|Бесплатно/);for(const page of ['dorm','learning','support']){await click(b,{go:page});assert.doesNotMatch(b.app.innerHTML,/href="https:\/\/[^" ]*fa\.ru/);}
+ });
