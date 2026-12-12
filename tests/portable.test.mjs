@@ -12,7 +12,7 @@ function offlineBrowser(blockStorage=false){
  const toast={textContent:'',classList:{add(){},remove(){}}};
  const modal={open:false,close(){this.open=false;},addEventListener(){}};
  const store={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
- const context={console,Intl,Date,Math,URL,setTimeout(){return 0;},clearTimeout(){},location:{hash:''},history:{pushState(){}},crypto:globalThis.crypto,
+ const context={console,Intl,Date,Math,URL,setInterval(){return 0;},setTimeout(){return 0;},clearTimeout(){},location:{hash:''},history:{pushState(){}},crypto:globalThis.crypto,
  document:{title:'',addEventListener(name,fn){events.set(name,fn);},querySelector(selector){return selector==='#app'?app:selector==='#modal'?modal:selector==='#toast'?toast:null;}},
  window:{addEventListener(){},scrollTo(){}}};
  for(const name of ['localStorage','sessionStorage'])Object.defineProperty(context,name,blockStorage?{get(){throw new Error('Storage disabled');}}:{value:store});
@@ -29,7 +29,11 @@ test('готовый классический скрипт запускаетс�
  assert.match(b.app.innerHTML,/Добрый день, Алексей/);
  assert.equal(b.toast.textContent,'Открыт кабинет преподавателя');
  await click(b,{go:'groups'});
- assert.match(b.app.innerHTML,/Учебная группа ПМ26-4/);
+ assert.match(b.app.innerHTML,/ПМ26-4б/);
+ await click(b,{action:'choose-group',id:'ПМ26-5'});
+ await click(b,{action:'group-view',id:'attendance'});
+ assert.match(b.app.innerHTML,/Отсутствует по уважительной причине/);
+ assert.match(b.app.innerHTML,/Иванова Анна/);
 });
 test('запрет browser storage не мешает старту и переключению кабинетов',async()=>{
  const b=offlineBrowser(true);vm.runInContext(await readFile(path.join(root,'dist/finstate.js'),'utf8'),b.context);
@@ -48,4 +52,24 @@ test('HTML для локального запуска использует то�
  const entry=await readFile(path.join(root,'index.html'),'utf8');assert.match(entry,/\.\/dist\/index\.html/);
  const bat=await readFile(path.join(root,'Start-FinState.bat'),'utf8');assert.match(bat,/%~dp0dist\\index\.html/);
  assert.doesNotMatch(bat,/node|npm|\/Users\//);
+});
+
+test('обновлённые разделы обеих ролей открываются в офлайн-сборке',async()=>{
+ const b=offlineBrowser();vm.runInContext(await readFile(path.join(root,'dist/finstate.js'),'utf8'),b.context);
+ for(const page of ['profile','assistant','schedule','messenger','learning','career','office','shop','dorm','campus','initiatives','ethics','support']){
+  await click(b,{go:page});assert.match(b.app.innerHTML,/<main/);assert.doesNotMatch(b.app.innerHTML,/Внешняя языковая модель не подключена|В реальные службы университета|Учебный прототип/);
+ }
+ await click(b,{action:'role',id:'teacher'});
+ for(const page of ['profile','assistant','schedule','messenger','groups','disciplines','reviews','initiatives','ethics','support']){await click(b,{go:page});assert.match(b.app.innerHTML,/<main/);}
+ await click(b,{go:'ethics'});assert.equal((b.app.innerHTML.match(/class="card value-card"/g)||[]).length,10);assert.doesNotMatch(b.app.innerHTML,/data-action="calculator"|Три уровня проверки/);
+});
+test('ведомости и журналы разных групп сохраняются раздельно',async()=>{
+ const b=offlineBrowser();vm.runInContext(await readFile(path.join(root,'dist/finstate.js'),'utf8'),b.context);await click(b,{action:'role',id:'teacher'});
+ await click(b,{action:'choose-group',id:'ПМ26-5'});await click(b,{action:'group-view',id:'grades'});
+ b.events.get('change')({target:{matches(){return false;},closest(){return null;},dataset:{groupGrade:'0'},value:'82'}});
+ await click(b,{action:'choose-group',id:'ПМ26-6'});await click(b,{action:'group-view',id:'grades'});assert.doesNotMatch(b.app.innerHTML,/value="82"/);
+ await click(b,{action:'choose-group',id:'ПМ26-5'});await click(b,{action:'group-view',id:'grades'});assert.match(b.app.innerHTML,/value="82"/);
+ await click(b,{action:'group-view',id:'attendance'});
+ b.events.get('change')({target:{matches(){return false;},closest(){return null;},dataset:{groupAttendance:'0'},value:'excused'}});
+ await click(b,{action:'group-view',id:'attendance'});assert.match(b.app.innerHTML,/value="excused" selected/);
 });
