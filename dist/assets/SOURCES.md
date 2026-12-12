@@ -57,3 +57,6 @@
 - Источник: https://zaprosotvet.ru/Organizations/y130327879044
 - Фото: Яндекс Карты
 - URL: https://avatars.mds.yandex.net/get-altay/367512/2a0000015b3ba66ff9d036604a2ce464829b/orig
+
+## Шрифты интерфейса
+Open Sans (основной текст) и Golos Text (заголовки): https://github.com/google/fonts/tree/main/ofl/opensans и https://github.com/google/fonts/tree/main/ofl/golostext. Локальные variable TTF, кириллица; лицензии SIL OFL в fonts/*-OFL.txt.

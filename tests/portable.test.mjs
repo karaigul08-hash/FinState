@@ -80,3 +80,23 @@ test('ведомости и журналы разных групп сохран�
  test('каталог не делит Яндекс на отдельный блок и нет внешних ссылок на вуз',async()=>{
  const b=offlineBrowser();vm.runInContext(await readFile(path.join(root,'dist/finstate.js'),'utf8'),b.context);await click(b,{go:'shop'});assert.match(b.app.innerHTML,/Яндекс Практикум/);assert.doesNotMatch(b.app.innerHTML,/Внешние программы|Бесплатно/);for(const page of ['dorm','learning','support']){await click(b,{go:page});assert.doesNotMatch(b.app.innerHTML,/href="https:\/\/[^" ]*fa\.ru/);}
  });
+
+test('навык сохраняется без описания, ссылки и вложения и переживает повторный запуск',async()=>{
+ const bundle=await readFile(path.join(root,'dist/finstate.js'),'utf8'),b=offlineBrowser();
+ b.context.FormData=class {constructor(form){this.values=form.values;}get(name){return this.values[name]??null;}has(name){return name in this.values;}};
+ vm.runInContext(bundle,b.context);
+ const form={id:'skill-form',dataset:{id:''},values:{name:'  Git и ветки  ',level:'Средний'},querySelector(){return null;}};
+ await b.events.get('submit')({preventDefault(){},target:form});
+ const saved=JSON.parse(b.context.localStorage.getItem('finstate-campus-v1')).profile.extraSkills.find(x=>x.name==='Git и ветки');
+ assert.ok(saved);assert.equal(saved.description,'');assert.equal(saved.proof,'');assert.equal(saved.file??null,null);assert.equal(saved.status,'declared');
+ vm.runInContext(bundle,b.context);await click(b,{go:'profile'});await click(b,{action:'tab',key:'profile',id:'Навыки'});
+ assert.match(b.app.innerHTML,/Git и ветки/);
+});
+
+test('офлайн-шрифты Open Sans и Golos содержат данные и сопровождаются лицензиями',async()=>{
+ for(const name of ['OpenSans','GolosText']){
+  const font=await readFile(path.join(root,`dist/assets/fonts/${name}.ttf`));
+  assert.equal(font.readUInt32BE(0),0x00010000);assert.ok(font.length>100000);
+  assert.match(await readFile(path.join(root,`dist/assets/fonts/${name}-OFL.txt`),'utf8'),/SIL OPEN FONT LICENSE/);
+ }
+});

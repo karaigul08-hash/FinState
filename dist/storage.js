@@ -14,3 +14,7 @@ export async function getFile(id){const d=await db();return new Promise((ok,no)=
 
 export function getTheme(){try{const t=localStorage.getItem('finstate-theme');if(['dark','light'].includes(t))return t;}catch{}return typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
 export function setTheme(theme){try{localStorage.setItem('finstate-theme',theme);}catch{}}
+
+export function normalizeAccessibility(value){return {size:['normal','medium','large'].includes(value?.size)?value.size:'normal',contrast:['standard','light','dark'].includes(value?.contrast)?value.contrast:'standard'};}
+export function getAccessibility(){try{return normalizeAccessibility(JSON.parse(localStorage.getItem('finstate-accessibility')));}catch{return normalizeAccessibility(null);}}
+export function setAccessibility(value){const settings=normalizeAccessibility(value);try{localStorage.setItem('finstate-accessibility',JSON.stringify(settings));}catch{}return settings;}
