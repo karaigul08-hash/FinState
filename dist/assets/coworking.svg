@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210">
+<rect width="480" height="210" fill="#dbece8"/>
+<path fill="#94c2b9" d="M0 164h480v46H0z"/>
+<rect x="50" y="12" width="207" height="125" fill="#fafff7"/>
+<path fill="#afd7d2" d="M55 130V81h42v18h36V52h33v48h33V72h53v58z"/>
+<path stroke="#fff" stroke-width="6" d="M121 12v120m67 0V12M50 68h207"/>
+<path stroke="#285258" stroke-width="4" d="M305 0v34m66-34v34"/>
+<path fill="#28696a" d="M279 48q26-45 52 0zm66 0q26-45 52 0z"/>
+<path stroke="#285258" stroke-width="7" d="M109 134v56m254-56v56"/>
+<rect x="82" y="126" width="311" height="11" rx="4" fill="#be8355"/>
+<path fill="#194850" d="M163 126l-9-40h62l9 36h22v4zm175 0 9-40h-62l-9 36h-22v4z"/>
+<g id="chair"><path d="M123 160l-8 39m63-39 8 39" stroke="#234950" stroke-width="6"/><rect x="108" y="111" width="85" height="58" rx="17" fill="#378680"/></g>
+<use href="#chair" x="170"/>
+<path fill="#256858" d="M436 154q-63-31-32-66 16 16 28 45-18-56 7-68 17 20 1 70 14-50 35-41 4 38-39 60"/>
+<path fill="#e2a46e" d="M411 145h51l-7 44h-37z"/>
+</svg>

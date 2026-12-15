@@ -11,6 +11,11 @@ export const DORM_INFO={
  nov:{type:'Блочный тип',metro:'Сокол / Аэропорт',directions:'От метро «Аэропорт» — через Чапаевский парк к улице Луиджи Лонго, затем в квартал к Новопесчаной улице.'}
 };
 export function ensureAcademic(s){
+ for(const idea of s.initiatives||[]){
+  if(idea.owner!=='student')continue;
+  idea.votes=Math.max(1,(idea.votes||0)+(idea.voted?0:1));
+  idea.voted=true;
+ }
  // Rename keys instead of resetting journals, homework, messages or grades.
  for(const field of ['groupGrades','groupAttendance','lessonScores']){s[field]??={};for(const key of Object.keys(s[field]))if(key.startsWith('ПМ26-4б|')){const renamed=key.replace('ПМ26-4б|','ПМ26-4|');if(!(renamed in s[field]))s[field][renamed]=s[field][key];delete s[field][key];}}
  if(s.profile.group==='ПМ26-4б')s.profile.group='ПМ26-4';
