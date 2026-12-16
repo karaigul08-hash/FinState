@@ -78,7 +78,9 @@ test('Покупка модуля списывает FC один раз и от�
   await page
     .getByRole('heading', { name: 'Анализ таблицы', exact: true })
     .waitFor();
- await page.locator('dialog').screenshot({path:'/tmp/finstate-purchase.png'});
+  await page
+    .locator('dialog')
+    .screenshot({ path: '/tmp/finstate-purchase.png' });
   await page
     .locator('[name=reflection]')
     .fill('Проверил типы и удалил дубликаты');
@@ -96,4 +98,31 @@ test('Покупка модуля списывает FC один раз и от�
   await page
     .getByRole('heading', { name: 'Сводные показатели', exact: true })
     .waitFor();
+});
+
+test('Книги покупаются один раз, каталог не показывает остатки и старые лимиты', async (t) => {
+  const page = await openCampus(t, 'shop');
+  assert.doesNotMatch(
+    await page.locator('#content').innerText(),
+    /Осталось|за семестр|В пределах наличия/,
+  );
+  await page.locator('[data-action=buy][data-id=books]').click();
+  await page.locator('[name=confirm]').check();
+  await save(page);
+  await page.getByRole('tab', { name: 'Каталог', exact: true }).click();
+  const book = page
+    .locator('.section-card')
+    .filter({ hasText: 'Электронные и аудиокниги' });
+  assert.equal(await book.locator('[data-action=buy]').count(), 0);
+  await book
+    .getByRole('button', { name: 'Открыть покупку', exact: true })
+    .click();
+  await page
+    .getByRole('heading', { name: 'Полученный бонус', exact: true })
+    .waitFor();
+  await page.reload();
+  assert.equal(
+    await page.locator('[data-action=buy][data-id=books]').count(),
+    0,
+  );
 });

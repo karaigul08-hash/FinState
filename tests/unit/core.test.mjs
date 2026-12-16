@@ -115,32 +115,35 @@ test('недостаточный баланс оставляет все данн
   );
   assert.equal(JSON.stringify(s), snapshot);
 });
-test('покупка учитывает остаток и личный лимит, XP не тратится', () => {
-  const s = seed();
-  s.balance = 10000;
-  let xp = s.xp,
-    item = s.catalog.find((x) => x.id === 'ticket');
-  purchase(s, item, { semester: '1', year: 1 });
-  purchase(s, item, { semester: '1', year: 1 });
-  let snapshot = JSON.stringify(s);
-  assert.throws(() => purchase(s, item, { semester: '1', year: 1 }), /лимит/);
-  assert.equal(JSON.stringify(s), snapshot);
-  purchase(s, item, { semester: '2', year: 1 });
-  assert.equal(s.xp, xp);
-  item.stock = 0;
+test('каждый товар покупается один раз, включая другой семестр и год', () => {
+  for (const id of seed().catalog.map((item) => item.id)) {
+    const state = seed();
+    state.balance = 10000;
+    const item = state.catalog.find((item) => item.id === id),
+      xp = state.xp;
+    purchase(state, item, { semester: '1', year: 1 });
+    const snapshot = JSON.stringify(state);
+    for (const period of [
+      { semester: '1', year: 1 },
+      { semester: '2', year: 1 },
+      { semester: '3', year: 2 },
+    ]) {
+      assert.throws(() => purchase(state, item, period), /уже приобретён/);
+      assert.equal(JSON.stringify(state), snapshot);
+    }
+    assert.equal(state.xp, xp);
+  }
+});
+test('отсутствие остатка блокирует первую покупку без изменения данных', () => {
+  const state = seed();
+  state.balance = 10000;
+  state.catalog[0].stock = 0;
+  const snapshot = JSON.stringify(state);
   assert.throws(
-    () => purchase(s, item, { semester: '3', year: 1 }),
+    () => purchase(state, state.catalog[0], { semester: '1', year: 1 }),
     /закончились/,
   );
-});
-test('лимит расширенной программы сохраняется при смене семестра', () => {
-  const s = seed();
-  s.balance = 10000;
-  const item = s.catalog.find((x) => x.id === 'extended');
-  purchase(s, item, { semester: '1', year: 1 });
-  assert.throws(() => purchase(s, item, { semester: '2', year: 1 }), /лимит/);
-  purchase(s, item, { semester: '3', year: 2 });
-  assert.equal(item.stock, 0);
+  assert.equal(JSON.stringify(state), snapshot);
 });
 test('рейтинг из экономической модели равен 56,25', () => {
   const items = [];

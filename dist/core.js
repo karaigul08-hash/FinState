@@ -36,12 +36,10 @@ export function approveAchievement(state,id){
 }
 export function purchase(state,item,period){
  if(!item)throw Error('Товар не найден');
- if(item.singleAccess&&state.purchases.some(p=>p.itemId===item.id))throw Error('Доступ уже приобретён');
+ if(state.purchases.some(p=>p.itemId===item.id))throw Error('Товар уже приобретён. Повторная покупка недоступна');
  if(!Number.isFinite(item.price)||item.price<=0)throw Error('Неверная стоимость');
  if(state.balance<item.price)throw Error('Недостаточно FinCoin');
  if(item.stock<=0)throw Error('Места закончились');
- const used=state.purchases.filter(x=>x.itemId===item.id&&(item.period==='year'?x.year===period.year:x.semester===period.semester)).length;
- if(item.limit&&used>=item.limit)throw Error('Личный лимит на этот период исчерпан');
  const record={id:crypto.randomUUID(),itemId:item.id,title:item.name,price:item.price,date:dateKey(new Date()),semester:period.semester,year:period.year};
  state.balance-=item.price;item.stock--;state.purchases.unshift(record);
  state.transactions.unshift({id:'buy-'+record.id,title:item.name,amount:-item.price,xp:0,date:record.date,detail:'Выдано в учебном каталоге'});return record;
