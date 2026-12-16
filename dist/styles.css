@@ -197,3 +197,16 @@ dialog{max-height:calc(100dvh - 32px);overscroll-behavior:contain;scroll-padding
 .competency-view .radar-view,:root:not([data-readable=false]) .radar-view{overflow:visible}
 .radar-view .radar,:root:not([data-readable=false]) .radar-view .radar{min-width:0;width:100%;max-width:480px}
 .competency-view .skill-bars{display:grid}
+
+/* Skill names occupy their own grid cells, outside the chart geometry. */
+.radar-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);align-items:stretch;gap:12px 8px;max-width:640px;margin:auto}
+.radar-top,.radar-bottom{grid-column:1/-1;text-align:center}
+.radar-side{display:flex;flex-direction:column;justify-content:space-around;min-width:0}
+.radar-left{text-align:right;grid-column:1;grid-row:2}
+.radar-right{text-align:left;grid-column:3;grid-row:2}
+.radar-name{font:500 .875rem/1.35 var(--font);color:var(--ink);overflow-wrap:anywhere;hyphens:manual}
+.radar-view .radar-layout .radar{grid-column:2;grid-row:2;min-width:0;max-width:100%;width:100%;height:auto;align-self:center;margin:0}
+.radar-view .legend{margin-top:20px;gap:10px 18px;font-size:.8125rem;line-height:1.5;justify-content:center}
+/* The diagram scales as a whole; the text list below follows the user's text size. */
+.radar-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1.3fr)}
+.radar-name{font-size:clamp(10px,2.5cqw,16px);white-space:nowrap;overflow-wrap:normal;hyphens:none}
