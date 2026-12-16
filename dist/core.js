@@ -35,6 +35,8 @@ export function approveAchievement(state,id){
  return {fc,xp};
 }
 export function purchase(state,item,period){
+ if(!item)throw Error('Товар не найден');
+ if(item.singleAccess&&state.purchases.some(p=>p.itemId===item.id))throw Error('Доступ уже приобретён');
  if(!Number.isFinite(item.price)||item.price<=0)throw Error('Неверная стоимость');
  if(state.balance<item.price)throw Error('Недостаточно FinCoin');
  if(item.stock<=0)throw Error('Места закончились');

@@ -2,14 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openCampus, display } from '../helpers/browser.mjs';
 
-test('Крупный текст заменяет радар шкалами и сохраняет выбор контраста', async (t) => {
+test('Крупный текст сохраняет график, значения и выбор контраста', async (t) => {
   const page = await openCampus(t, 'home', 1440);
   await page.locator('.radar').waitFor();
   await display(page, 'large', 'dark');
   await page.reload();
-  assert.equal(await page.locator('.radar').isVisible(), false);
+  assert.equal(await page.locator('.radar').isVisible(), true);
   assert.equal(await page.locator('.skill-bars li:visible').count(), 6);
   assert.equal(await page.locator('.theme-toggle').isVisible(), false);
+  await page.setViewportSize({ width: 320, height: 844 });
+  assert.equal(await page.locator('.radar').isVisible(), true);
+  assert.ok(
+    await page
+      .locator('.radar-view')
+      .evaluate((el) => el.clientWidth >= el.scrollWidth),
+  );
+  await page.locator('.radar-view').screenshot({ path: '/tmp/finstate-radar.png' });
   await display(page, 'large', 'standard');
   await page.locator('.theme-toggle').waitFor();
 });

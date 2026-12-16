@@ -65,3 +65,35 @@ test('Задание из недельного расписания сохран
   );
   assert.equal(await page.locator('[name=due]').inputValue(), due);
 });
+
+test('Покупка модуля списывает FC один раз и открывает материал после перезагрузки', async (t) => {
+  const page = await openCampus(t, 'shop');
+  await page.locator('[data-action=buy][data-id=module]').click();
+  await page.locator('[name=confirm]').check();
+  await save(page);
+  await page
+    .getByRole('heading', { name: 'Мои покупки', exact: true })
+    .waitFor();
+  await page.locator('[data-action=purchase-details]').first().click();
+  await page
+    .getByRole('heading', { name: 'Анализ таблицы', exact: true })
+    .waitFor();
+ await page.locator('dialog').screenshot({path:'/tmp/finstate-purchase.png'});
+  await page
+    .locator('[name=reflection]')
+    .fill('Проверил типы и удалил дубликаты');
+  await save(page);
+  await page.goto(new URL('../../dist/index.html#shop', import.meta.url).href);
+  await page.reload();
+  const item = page
+    .locator('.section-card')
+    .filter({ hasText: 'Анализ таблиц и подготовка презентаций' });
+  assert.equal(
+    await item.getByRole('button', { name: 'Купить', exact: true }).count(),
+    0,
+  );
+  await item.getByRole('button', { name: 'Открыть курс', exact: true }).click();
+  await page
+    .getByRole('heading', { name: 'Сводные показатели', exact: true })
+    .waitFor();
+});

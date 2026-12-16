@@ -60,3 +60,6 @@
 
 ## Шрифты интерфейса
 Open Sans (основной текст) и Golos Text (заголовки): https://github.com/google/fonts/tree/main/ofl/opensans и https://github.com/google/fonts/tree/main/ofl/golostext. Локальные variable TTF, кириллица; лицензии SIL OFL в fonts/*-OFL.txt.
+
+## Корпоративные ценности
+Названия 10 П взяты из пункта 3.2 Кодекса этики Финуниверситета, приказ №0879/о от 31.03.2025. Описания сокращены для карточек. https://www.fa.ru/upload/iblock/d37/4q0liwt6w250dou6oqsd3um6ap7c89le/Prikaz-po-osnovnoy-deyatelnosti-_-0879_o-ot-31.03.2025-Ob-utverzhdenii-Kodeksa-etiki-Finansovogo-universiteta.pdf

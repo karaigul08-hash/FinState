@@ -184,3 +184,16 @@ dialog{max-height:calc(100dvh - 32px);overscroll-behavior:contain;scroll-padding
  .week-event strong{font-size:.875rem}
  .student-contacts td:first-child .avatar{flex-shrink:0}
 }
+
+/* Keep the radar visible alongside its readable values in every display mode. */
+.competency-view .radar-view,:root:not([data-readable=false]) .radar-view{display:block;overflow-x:auto;scrollbar-width:thin;padding-block:12px}
+.radar-view .radar{width:100%;min-width:420px;max-width:640px;max-height:none}
+.radar-view .radar text{font-size:14px;overflow-wrap:normal}
+:root:not([data-readable=false]) .radar-view .radar{min-width:520px}
+:root:not([data-readable=false]) .radar-view .radar text{font-size:16px}
+.skill-bars{margin-top:20px}
+
+/* Numbered axes match the readable list below without horizontal scrolling. */
+.competency-view .radar-view,:root:not([data-readable=false]) .radar-view{overflow:visible}
+.radar-view .radar,:root:not([data-readable=false]) .radar-view .radar{min-width:0;width:100%;max-width:480px}
+.competency-view .skill-bars{display:grid}
